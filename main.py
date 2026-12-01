@@ -24,8 +24,16 @@ def main() -> None:
     assert "\n" not in PITCH and PITCH.strip(), "pitch must be a single line"
     out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
     os.makedirs(out_dir, exist_ok=True)
-    with open(os.path.join(out_dir, "entry.txt"), "w", encoding="utf-8", newline="") as f:
+    out_path = os.path.join(out_dir, "entry.txt")
+    with open(out_path, "w", encoding="utf-8", newline="") as f:
         f.write(PITCH)
+    # Read back what landed on disk: the judge reads the file, not the
+    # in-memory string, so verify the bytes are exactly the pitch —
+    # same characters, one line, no trailing newline added.
+    with open(out_path, "rb") as f:
+        raw = f.read()
+    assert raw == PITCH.encode("utf-8"), "entry.txt on disk differs from the pitch"
+    assert len(raw) <= 140, "entry.txt must stay within 140 bytes"
 
 
 if __name__ == "__main__":
